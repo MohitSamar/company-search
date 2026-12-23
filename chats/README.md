@@ -1,17 +1,18 @@
 # AI chats
 
-These are the conversations with Claude (Claude Code, in a Claude project) for this task, copied by a script up to 23 Dec 2026, 2:02:27 PM IST. Message wording, typos and order are unchanged.
+These are the conversations with Claude (Claude Code, in a Claude project) for this task, copied by a script up to 23 Dec 2026, 3:50:41 PM IST. Message wording, typos and order are unchanged.
 
 A project has one main chat, and Claude opens a separate thread for each piece of work. Start with the project chat. A message that started or was passed to a thread appears in both places, so it is counted twice below.
 
 | Conversation | Entries | From Mohit |
 |---|---|---|
-| [Project chat](00-project-chat.md) | 130 | 39 |
+| [Project chat](00-project-chat.md) | 140 | 42 |
 | [Review the FileSure company search brief](01-review-the-filesure-company-search-brief.md) | 10 | 0 |
 | [Build the FileSure company search page](02-build-the-filesure-company-search-page.md) | 75 | 1 |
 | [Design the search page for phone and laptop](03-design-the-search-page-for-phone-and-laptop.md) | 15 | 1 |
 | [Find bugs in the company search page](04-find-bugs-in-the-company-search-page.md) | 11 | 1 |
-| [Export the AI chats for FileSure](05-export-the-ai-chats-for-filesure.md) | 10 | 1 |
+| [Export the AI chats for FileSure](05-export-the-ai-chats-for-filesure.md) | 15 | 1 |
+| [Write the FileSure video script](06-write-the-filesure-video-script.md) | 10 | 2 |
 
 ## How to read them
 

@@ -110,3 +110,58 @@ Putting the AI chats in your repository
 ✱ Copy the newest messages into the export  
 ○ Check wording and private details again  
 ○ Push the chats folder and check the public link
+
+---
+
+### 11. App note
+_23 Dec 2026, 2:03:53 PM IST_
+
+Updated project memory
+
+---
+
+### 12. Claude, progress checklist
+_23 Dec 2026, 2:03:53 PM IST_
+
+Putting the AI chats in your repository  
+  
+✓ Copy the newest messages into the export  
+✓ Check wording and private details again  
+✓ Push the chats folder and check the public link
+
+---
+
+### 13. Claude
+_23 Dec 2026, 2:03:56 PM IST_
+
+Your AI chats are now in your public repository. Paste this link in the "Your AI chats" box:
+
+`https://github.com/MohitSamar/company-search/tree/main/chats`
+
+It has the project chat and all five threads, up to 2:02 pm today. The wording matches the originals, and I found no email address or password in the text. Your screenshots are still listed by name only. I also added a line about the folder to the repository's README.
+
+**The video is the last thing left before you submit.** FileSure asks for every chat, so if we talk more about the project before then, such as for a video outline, tell me just before you press Send and I'll add the new messages. The link will stay the same.
+
+---
+
+### 14. Claude, message from the project chat's Claude
+_23 Dec 2026, 3:50:36 PM IST_
+
+Mohit is filling in the submission form now, so the public chats need the update they were told about: everything since 2:02 pm, including the new thread "Write the FileSure video script" (cmsg_011ko8PGruPGSQetpag98Pyo5XJd3Z2yLMLVKks71udQWM).
+
+The form refused the GitHub folder link with a trailing slash. I've given Mohit https://mohitsamar.github.io/company-search/chats/ instead, which GitHub Pages builds from chats/README.md, so that page and its links to each conversation need to keep working after the update. Please check there that the new version is live before you report, because Mohit is waiting for that before pressing Send.
+
+_Attached message from Mohit:_
+
+https://github.com/MohitSamar/company-search/tree/main/chats/ its not allowing me to paste this is there another version of chats you could send
+
+---
+
+### 15. Claude, progress checklist
+_23 Dec 2026, 3:50:41 PM IST_
+
+Updating the public AI chats  
+  
+✱ Copy everything since 2:02 pm, including the video script thread  
+○ Check wording and private details  
+○ Push, and check the new version is live

@@ -1126,3 +1126,112 @@ Passed Mohit's message to the thread: Export the AI chats for FileSure
 _23 Dec 2026, 2:02:24 PM IST_
 
 Congratulations on finishing the page! I'm adding the newest messages to your chats and putting them in your public repository now. I'll give you the link to paste once it opens.
+
+---
+
+### 131. Claude
+_23 Dec 2026, 2:04:01 PM IST_
+
+Your chats are public, so three of the four links are ready to paste:
+
+- **Live page:** `https://mohitsamar.github.io/company-search/`
+- **GitHub repository:** `https://github.com/MohitSamar/company-search`
+- **AI chats:** `https://github.com/MohitSamar/company-search/tree/main/chats`
+
+**Only the video is left.** It needs your screen, face and voice, in 10 minutes or less. Show the page working, one design decision you're proud of, the code, and one thing the AI got wrong and how you caught it. The jumpy typing is a good one, because you spotted it.
+
+The chats go up to 2:02 pm today. Tell me just before you press Send and I'll add anything newer. The link stays the same.
+
+---
+
+### 132. Mohit
+_23 Dec 2026, 2:09:14 PM IST_
+
+what does the video need
+
+---
+
+### 133. Claude
+_23 Dec 2026, 2:09:21 PM IST_
+
+**The rules:** 10 minutes or less, with your screen, face and voice. Share it as an unlisted YouTube, Loom or Google Drive link that opens without signing in. Loom's free plan may limit the length, so check that first.
+
+**It must show four things.** Here's a plan of about 8 minutes:
+
+1. **The page working (3 min)**
+   - Search "Falconary Electricals", a misspelt old name.
+   - Search "Manthan Logistics" to show near-twins.
+   - Search by the last six digits of a company number.
+   - Pick a state and a status.
+   - Search "Tata Motors" to show what happens when nothing matches.
+   - Make the window narrow, or use your phone.
+2. **One design decision you're proud of (1 min).** For example, 308 of the 600 companies share an exact name with another, so the page shows the name once and lists what differs, starting with state and year.
+3. **The code (2 to 3 min)**
+   - `search.js`: `search()` tries the number first, then the name. `meanings()` tries an exact match, then sound, then typos.
+   - `app.js`: `openList()` shows matches while you type, and `showResults()` opens the results.
+4. **One AI mistake and how you caught it (1 min).** You noticed the whole page changing as you typed. The first fix only softened it, so you explained the problem again and asked for a better way. Now the page stays still until you press Enter.
+
+Use your own words, because they want to see that you understand it. Before recording, close your other tabs and read through those functions once. If any part of the code is unclear, ask me and I'll explain it simply.
+
+---
+
+### 134. Mohit
+_23 Dec 2026, 2:12:44 PM IST_
+
+cna you make a script for the video which i could use while showing
+
+---
+
+### 135. Claude
+_23 Dec 2026, 2:12:52 PM IST_
+
+Yes, I'm writing you a script with what to say and what to show on screen at each step.
+
+---
+
+### 136. App note
+_23 Dec 2026, 2:12:53 PM IST_
+
+Started a thread: Write the FileSure video script
+
+---
+
+### 137. Claude
+_23 Dec 2026, 2:15:44 PM IST_
+
+Your video script is ready, with what to click and what to say in order. It should run about 8 minutes, so time one practice run. I ran all its searches on your live page, and they show what the script says.
+
+Change any line that doesn't sound like you, and practise the code part most. The script says you directed the work and Claude wrote the code, which matches your public chats.
+
+When the video is uploaded, tell me before you press Send. I'll add these last messages to your public chats first.
+
+---
+
+### 138. Mohit
+_23 Dec 2026, 3:50:16 PM IST_
+
+https://github.com/MohitSamar/company-search/tree/main/chats/ its not allowing me to paste this is there another version of chats you could send
+
+---
+
+### 139. Claude
+_23 Dec 2026, 3:50:33 PM IST_
+
+Yes, paste this one. It has the same chats as a normal web page, and I've checked that it opens without signing in:
+
+`https://mohitsamar.github.io/company-search/chats/`
+
+Your link had an extra `/` at the end, which may be why the form refused it. If you'd rather use GitHub, try it without the slash:
+
+`https://github.com/MohitSamar/company-search/tree/main/chats`
+
+**Please don't press Send yet**, since you can send only once. Your public chats stop at 2:02 pm, so I'm adding the newer ones now, including the video script. I'll tell you when they're in. The link won't change.
+
+If the form still refuses both, send me a screenshot of the error.
+
+---
+
+### 140. App note
+_23 Dec 2026, 3:50:36 PM IST_
+
+Passed Mohit's message to the thread: Export the AI chats for FileSure
