@@ -33,6 +33,6 @@ There is nothing to install or build. The page is plain HTML, CSS and JavaScript
 
 ## Recent searches
 
-The last five searches that found something show under the search box. They are kept in the browser's own storage and never sent anywhere, and "Clear" removes them. A search is kept once the person stops typing for two seconds, presses Enter, or moves on.
+Clicking the search box shows the last five searches that found something. They are kept in the browser's own storage and never sent anywhere, and "Clear" removes them. A search is kept when it is opened: with Enter, or by picking a line from the list.
 
 The font is Geist, under the SIL Open Font License (`fonts/LICENSE.txt`).

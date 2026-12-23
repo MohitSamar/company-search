@@ -15,7 +15,7 @@
   <!-- The header is tall on a first visit and shrinks once there is a search (body.searching) -->
   <header>
     <div class="wrap">
-      <img class="brand" src="logo.png" alt="FileSure" width="142" height="20">
+      <a class="brand" id="logo" href="./"><img src="logo.png" alt="FileSure, go to the home page" width="142" height="20"></a>
       <span class="note">Sample list<span> of made-up companies</span></span>
       <h1>Find a company</h1>
       <p class="lead">Search by name, old name or company number. A spelling mistake is fine.</p>
@@ -23,16 +23,17 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
         <input id="query" type="search" aria-label="Company name, old name or company number"
           placeholder="Company name or number" autocomplete="off" autocapitalize="off"
-          autocorrect="off" spellcheck="false" enterkeyhint="search">
+          autocorrect="off" spellcheck="false" enterkeyhint="search"
+          role="combobox" aria-expanded="false" aria-controls="list" aria-autocomplete="list">
         <button type="button" id="clear" aria-label="Clear search" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
         </button>
+        <!-- Matches while typing, or recent searches before typing -->
+        <div id="drop" hidden>
+          <div id="list-top"><span id="list-title"></span><button type="button" class="link" id="forget">Clear</button></div>
+          <ul id="list" role="listbox" aria-label="Suggestions"></ul>
+        </div>
       </form>
-      <div id="recent" hidden>
-        <p>Recent searches, kept only in this browser</p>
-        <button type="button" class="link" data-forget>Clear</button>
-        <ul id="recent-list"></ul>
-      </div>
       <div class="examples">
         <p>Try one of these</p>
         <button type="button" data-search="Blupeak Chemicals"><b>Blupeak Chemicals</b> <span>A misspelt name<i>. Finds Bluepeak Chemicals.</i></span></button>

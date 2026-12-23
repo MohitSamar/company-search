@@ -11,12 +11,15 @@ const STATUSES = {
 const ANY = { state: "All states", status: "Any status" };
 const CROSS = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>`;
 const ARROW = `<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg>`;
+const CLOCK = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>`;
 const COPY = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`;
 const $ = (id) => document.getElementById(id);
 
 let index; // the prepared company list
 let choices; // { state: [...], status: [...] }, what each filter offers
+let asked = ""; // the search the page is showing. The box may already hold newer text.
 let picked = { state: "", status: "" }; // the filters in use
+let chosen = ""; // number of the company picked from the list under the search box
 let visible = PAGE_SIZE; // how many rows to show
 
 // ---------- Small helpers ----------
@@ -75,7 +78,7 @@ function companyRow({ company, matchedOld, highlight, wrongPlaces }) {
   const year = company.incorporated.slice(0, 4);
   const number = escapeHtml(company.company_number);
   return `
-    <li class="row">
+    <li class="row ${company.company_number === chosen ? "chosen" : ""}">
       <p class="place"><b>${escapeHtml(company.state)}</b><span class="phone">, ${year}</span></p>
       <p class="date">${dayAndMonth(company.incorporated)} <b>${year}</b></p>
       <p class="status ${statusClass(company.status)}">${escapeHtml(company.status)}</p>
@@ -113,8 +116,6 @@ function sameNameNote(group) {
     : `${here} of ${total} companies with this exact name`;
 }
 
-let drawnResults = "";
-
 function drawResults(shown) {
   let left = visible; // rows we may still draw
   let html = "";
@@ -131,8 +132,7 @@ function drawResults(shown) {
       </section>`;
     left -= group.results.length;
   });
-  if (html !== drawnResults) $("results").innerHTML = html; // same list, so leave it alone
-  drawnResults = html;
+  $("results").innerHTML = html;
 
   const hidden = shown.length - visible;
   $("more").hidden = hidden <= 0;
@@ -143,7 +143,8 @@ function drawResults(shown) {
 
 const matches = (field) => ({ company }) => !picked[field] || company[field] === picked[field];
 
-const isSearching = () => Boolean($("query").value.trim() || picked.state || picked.status);
+const inFilters = (result) => matches("state")(result) && matches("status")(result);
+const isSearching = () => Boolean(asked || picked.state || picked.status);
 let firstDraw = true;
 
 // Draws the page. Going between the first page and the results moves the search
@@ -161,25 +162,26 @@ async function render() {
 }
 
 function draw() {
-  const text = $("query").value;
   const filtered = Boolean(picked.state || picked.status);
   const searching = isSearching();
 
   document.body.classList.toggle("searching", searching);
   $("home").hidden = searching;
   $("found").hidden = !searching;
-  $("clear").hidden = !text;
-  saveToAddress({ q: text.trim(), ...picked });
+  $("query").value = asked;
+  $("clear").hidden = !asked;
+  $("query").blur(); // closes the phone keyboard
+  closeList();
   if (!searching) return;
 
-  const found = search(text, index);
-  const shown = found.results.filter(matches("state")).filter(matches("status"));
+  const found = search(asked, index);
+  const shown = found.results.filter(inFilters);
 
   const canFilter = filtered || found.results.length > 1;
   $("filters").innerHTML = filterButton("state", canFilter) + filterButton("status", canFilter);
-  $("summary").innerHTML = summary(text, found, shown);
+  $("summary").innerHTML = summary(asked, found, shown);
   drawResults(shown);
-  $("help").innerHTML = shown.length ? "" : help(text, found);
+  $("help").innerHTML = shown.length ? "" : help(asked, found);
 }
 
 function summary(text, found, shown) {
@@ -269,7 +271,6 @@ function help(text, found) {
   }
 
   // Shorter searches that work with the filters in use, or else without them
-  const inFilters = (result) => matches("state")(result) && matches("status")(result);
   let { missing, ideas } = suggest(text, index, inFilters);
   const noFilters = !ideas.length && (picked.state || picked.status);
   if (noFilters) ideas = suggest(text, index).ideas;
@@ -308,7 +309,7 @@ function filterButton(field, canFilter) {
 // many companies it would show, so nobody picks a choice that leads nowhere.
 function openPicker(field) {
   const other = field === "state" ? "status" : "state";
-  const results = search($("query").value, index).results.filter(matches(other));
+  const results = search(asked, index).results.filter(matches(other));
   const option = (value) => {
     const count = value ? results.filter(({ company }) => company[field] === value).length : results.length;
     const usable = count || value === picked[field] || !value;
@@ -333,8 +334,7 @@ function openPicker(field) {
 }
 
 function updatePickerButton() {
-  const results = search($("query").value, index).results;
-  const count = results.filter(matches("state")).filter(matches("status")).length;
+  const count = search(asked, index).results.filter(inFilters).length;
   $("picker-done").textContent = `Show ${plural(count)}`;
 }
 
@@ -353,17 +353,16 @@ function drawBrowse() {
 
 const RECENT_KEY = "recent-searches";
 const RECENT_MAX = 5;
-let recent = []; // newest first
-let pause; // timer that waits for the typing to stop
+let recent = loadRecent(); // newest first
 
 function loadRecent() {
   try {
     const saved = JSON.parse(localStorage.getItem(RECENT_KEY));
-    if (Array.isArray(saved)) recent = saved.filter((text) => typeof text === "string").slice(0, RECENT_MAX);
+    if (Array.isArray(saved)) return saved.filter((text) => typeof text === "string").slice(0, RECENT_MAX);
   } catch {
     // Storage is blocked or damaged. Start with an empty list.
   }
-  drawRecent();
+  return [];
 }
 
 function saveRecent(list) {
@@ -373,40 +372,99 @@ function saveRecent(list) {
   } catch {
     // Storage is blocked. The list still works until the page is closed.
   }
-  drawRecent();
 }
 
-// Keeps the search now in the box, if it finds something. The page searches on
-// every key, so this runs only once the person has stopped typing or moved on.
-function remember() {
-  clearTimeout(pause);
+// Keeps a search if it finds something. A repeat moves to the top.
+function remember(text) {
+  if (!text || text.length > 1000 || !search(text, index).results.length) return;
+  const others = recent.filter((old) => old.toLowerCase() !== text.toLowerCase());
+  saveRecent([text, ...others].slice(0, RECENT_MAX));
+}
+
+// ---------- The list under the search box ----------
+//
+// While someone types, only this list changes. The page behind it stays still
+// until they pick a company, or press Enter to see all the results.
+
+const LIST_MAX = 6;
+let active = -1; // which line the arrow keys are on, -1 for none
+let waiting; // timer that holds back "no match" while a name is half typed
+
+function openList() {
+  clearTimeout(waiting);
   const text = $("query").value.trim();
-  if (text.length < 3 || text.length > 1000 || !search(text, index).results.length) return;
+  $("clear").hidden = !$("query").value;
 
-  const same = (a, b) => a.toLowerCase() === b.toLowerCase();
-  const others = recent.filter((old) => !same(old, text));
-  // "girnar" and then "girnar infra" is one search that grew, so keep the longer one
-  const grew = others[0] && text.toLowerCase().startsWith(others[0].toLowerCase());
-  saveRecent([text, ...(grew ? others.slice(1) : others)].slice(0, RECENT_MAX));
+  // Nothing new typed yet: offer the recent searches
+  if (!text || text === asked) return drawList("Recent searches", recent.map(recentLine), Boolean(recent.length));
+
+  const found = search(text, index);
+  const allowed = found.results.filter(inFilters);
+  if (!allowed.length) {
+    waiting = setTimeout(() => drawList(`No company matches ${quote(text)}${picked.state || picked.status ? " with these filters" : ""}`,
+      [allLine("See what to try next")]), 400);
+    return;
+  }
+  const title = found.close ? "Nothing is spelt exactly that way. Closest matches:" : "";
+  const all = `See ${allowed.length === 1 ? "this result" : `all ${allowed.length} results`}`;
+  drawList(title, [...allowed.slice(0, LIST_MAX).map(companyLine), allLine(all)]);
 }
 
-function drawRecent() {
-  $("recent").hidden = !recent.length;
-  $("recent-list").innerHTML = recent
-    .map((text) => `<li><button type="button" data-search="${escapeHtml(text)}">${escapeHtml(shorten(text))}</button></li>`)
+function drawList(title, lines, canClear = false) {
+  active = -1;
+  $("list-title").textContent = title;
+  $("list-top").hidden = !title;
+  $("forget").hidden = !canClear;
+  $("list").innerHTML = lines
+    .map((line, i) => `<li role="option" id="line-${i}" ${line}</li>`)
     .join("");
+  $("drop").hidden = !lines.length;
+  $("drop").scrollTop = 0;
+  $("query").setAttribute("aria-expanded", String(lines.length > 0));
+  $("query").removeAttribute("aria-activedescendant");
+}
+
+function closeList() {
+  clearTimeout(waiting);
+  drawList("", []);
+}
+
+const recentLine = (text) => `class="recent" data-search="${escapeHtml(text)}">${CLOCK}<span>${escapeHtml(text)}</span>`;
+const allLine = (label) => `class="all" data-all>${label}`;
+const companyLine = ({ company, matchedOld, highlight }) => `
+  data-company="${escapeHtml(company.company_number)}">
+  <b>${escapeHtml(company.name)}</b>
+  <span class="status ${statusClass(company.status)}">${escapeHtml(company.status)}</span>
+  <span class="detail">${escapeHtml(company.state)}, ${company.incorporated.slice(0, 4)}${matchedOld ? ` · Formerly ${markWords(company.old_name, highlight)}` : ""}</span>`;
+
+// Arrow keys: moves the marked line, and wraps round at the ends
+function moveInList(step) {
+  const lines = [...$("list").children];
+  if (!lines.length) return openList();
+  lines[active]?.setAttribute("aria-selected", "false");
+  active = active < 0 && step < 0 ? lines.length - 1 : (active + step + lines.length) % lines.length;
+  lines[active].setAttribute("aria-selected", "true");
+  lines[active].scrollIntoView({ block: "nearest" });
+  $("query").setAttribute("aria-activedescendant", lines[active].id);
+}
+
+function pickLine(line) {
+  const { search: phrase, company: number } = line.dataset;
+  const company = number && index.entries.find((entry) => entry.company.company_number === number).company;
+  // A picked company shows with the others of the same name, and is marked
+  showResults(company ? company.name : phrase ?? $("query").value, number);
 }
 
 // ---------- Shareable address: ?q=girnar&state=Delhi ----------
 
-function saveToAddress(values) {
+function saveToAddress() {
+  const values = { q: asked, ...picked };
   const used = Object.entries(values).filter(([, value]) => value);
   const params = new URLSearchParams(used.map(([key, value]) => [key, value.slice(0, 200)]));
   const next = used.length ? `?${params}` : location.pathname;
   try {
-    // Leaving the first page adds a step, so the Back button returns to it
-    if (used.length && !location.search) history.pushState(null, "", next);
-    else if (next !== location.search) history.replaceState(null, "", next);
+    // Each search is a step, so the Back button returns to the one before
+    if (next !== (location.search || location.pathname)) history.pushState(null, "", next);
   } catch {
     // Some previews do not allow this. The search still works.
   }
@@ -418,39 +476,28 @@ function readFromAddress() {
     const value = params.get(field) ?? "";
     return choices[field].includes(value) ? value : "";
   };
-  $("query").value = params.get("q") ?? "";
+  asked = (params.get("q") ?? "").trim();
   picked = { state: known("state"), status: known("status") };
 }
 
 // ---------- Clicks and typing ----------
 
-let redraw; // timer that waits for a short pause in the typing
-
-// Something changed: show the new results from the top
-async function startAgain() {
-  clearTimeout(redraw);
+// Shows the results for a text, from the top. Without one, the same search
+// again, for when only the filters changed.
+async function showResults(text = asked, number = "") {
+  asked = text.trim();
+  chosen = number;
   visible = PAGE_SIZE;
+  saveToAddress();
+  remember(asked);
   await render();
   scrollTo(0, 0);
 }
 
-// Redrawing on every key makes the page jump about, so wait for a short pause.
-// Wait longer before saying "no match", as the name may only be half typed.
-function typing() {
-  $("clear").hidden = !$("query").value;
-  clearTimeout(redraw);
-  redraw = setTimeout(() => {
-    if (search($("query").value, index).results.length) startAgain();
-    else redraw = setTimeout(startAgain, 400);
-  }, 200);
-}
-
 async function goHome(target) {
-  remember();
-  $("query").value = "";
   picked = { state: "", status: "" };
+  await showResults("");
   if (target === "query") $("query").focus();
-  await startAgain();
   if (target === "browse") $("browse").scrollIntoView();
 }
 
@@ -467,50 +514,76 @@ async function copyNumber(button) {
 }
 
 function clicked(button) {
-  const { search: phrase, copy, pick, unpick, state, status, home, reset, forget } = button.dataset;
+  const { search: phrase, copy, pick, unpick, state, status, home, reset } = button.dataset;
   if (copy) return copyNumber(button);
   if (pick) return openPicker(pick);
   if (home) return goHome(home);
-  if (forget !== undefined) {
-    saveRecent([]);
-    return $("query").focus();
+  if (phrase) {
+    if (reset !== undefined) picked = { state: "", status: "" };
+    return showResults(phrase);
   }
 
   if (reset !== undefined) picked = { state: "", status: "" };
-  if (phrase) $("query").value = phrase;
   else if (unpick) picked[unpick] = "";
   else if (state) picked.state = state;
   else if (status) picked.status = status;
-  else if (reset === undefined) return;
-  startAgain();
-  if (phrase) remember();
+  else return;
+  showResults();
 }
 
 function listen() {
-  $("query").addEventListener("input", () => {
-    typing();
-    clearTimeout(pause);
-    pause = setTimeout(remember, 2000);
+  $("query").addEventListener("input", openList);
+  $("query").addEventListener("focus", openList);
+  $("query").addEventListener("click", openList);
+  $("query").addEventListener("blur", () => {
+    closeList();
+    if (!$("query").value) $("query").value = asked; // left empty: back to what the page shows
+    $("clear").hidden = !$("query").value;
   });
-  $("query").addEventListener("change", remember); // Enter, or a click elsewhere
+  $("query").addEventListener("keydown", (event) => {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault(); // keeps the text cursor where it is
+      moveInList(event.key === "ArrowDown" ? 1 : -1);
+    }
+    if (event.key === "Escape" && !$("drop").hidden) {
+      event.preventDefault(); // closes the list first, without emptying the box
+      closeList();
+    }
+  });
   $("form").addEventListener("submit", (event) => {
     event.preventDefault();
-    startAgain();
-    $("query").blur(); // closes the phone keyboard so the results show
+    const text = $("query").value;
+    if (active >= 0) return pickLine($("list").children[active]);
+    showResults(text);
   });
   $("clear").addEventListener("click", () => {
-    remember();
     $("query").value = "";
-    startAgain();
     $("query").focus();
+    openList();
   });
+
+  $("drop").addEventListener("mousedown", (event) => event.preventDefault()); // keeps the box in use
+  $("drop").addEventListener("click", (event) => {
+    const line = event.target.closest("[role=option]");
+    if (line) pickLine(line);
+  });
+  $("forget").addEventListener("click", () => {
+    saveRecent([]);
+    closeList();
+  });
+  $("logo").addEventListener("click", (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return; // opening a new tab
+    event.preventDefault();
+    goHome();
+  });
+
   $("more").addEventListener("click", () => {
     visible += PAGE_SIZE;
     render();
   });
   $("options").addEventListener("change", (event) => {
     picked[event.target.name] = event.target.value;
-    startAgain();
+    showResults();
     updatePickerButton();
   });
   $("picker").addEventListener("click", (event) => {
@@ -529,6 +602,7 @@ function listen() {
   addEventListener("popstate", () => {
     $("picker").close();
     readFromAddress();
+    chosen = "";
     visible = PAGE_SIZE;
     render();
   });
@@ -547,12 +621,14 @@ async function start() {
   const states = new Set(index.entries.map(({ company }) => company.state));
   choices = { state: [...states].sort(), status: Object.keys(STATUSES) };
   drawBrowse();
-  loadRecent();
   const typedEarly = $("query").value; // typed while the list was loading
   readFromAddress();
-  if (typedEarly) $("query").value = typedEarly;
   listen();
   render();
+  if (typedEarly) {
+    $("query").value = typedEarly;
+    if (document.activeElement === $("query")) openList();
+  }
 }
 
 start();

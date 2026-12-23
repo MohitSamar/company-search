@@ -46,12 +46,13 @@ svg { flex: none; width: 22px; fill: none; stroke: currentColor; stroke-width: 2
 
 /* ---------- Header: first visit ---------- */
 
-header { background: var(--plum); color: #fff; }
+header { position: relative; z-index: 1; background: var(--plum); color: #fff; }
 header .wrap { display: grid; grid-template-columns: 1fr auto; align-items: center; padding-block: 14px 22px; }
 header .wrap > :not(.brand, .note) { grid-column: 1 / -1; }
-.brand { display: block; width: 142px; height: 20px; }
+.brand img { display: block; width: 142px; height: 20px; }
+.brand { justify-self: start; padding-block: 12px; margin-block: -12px; border-radius: 4px; }
 .note { color: var(--pale); font-size: 13px; line-height: 27px; }
-@media (max-width: 600px) { .brand { width: 128px; height: 18px; } }
+@media (max-width: 600px) { .brand img { width: 128px; height: 18px; } }
 @media (max-width: 379px) { .note span { display: none; } }
 header h1 { margin-top: 26px; font-size: clamp(36px, 5vw, 52px); line-height: 1.05; font-weight: 650; letter-spacing: -0.035em; }
 .lead { margin: 10px 0 18px; color: var(--pale); }
@@ -65,12 +66,22 @@ header h1 { margin-top: 26px; font-size: clamp(36px, 5vw, 52px); line-height: 1.
 #query::-webkit-search-cancel-button { display: none; }
 #clear { display: grid; place-items: center; width: 44px; height: 44px; color: var(--soft); }
 
-#recent { display: grid; grid-template-columns: 1fr auto; align-items: center; margin-top: 16px; }
-#recent p { color: var(--pale); font-size: 15px; }
-#recent .link { min-height: 44px; margin: -8px 0; padding-left: 16px; color: #fff; font-size: 15px; }
-#recent-list { grid-column: 1 / -1; display: flex; gap: 8px; margin: 6px -16px 0; padding: 4px 16px; overflow-x: auto; scrollbar-width: none; } /* slides sideways on a phone */
-#recent-list li { flex: none; max-width: 100%; }
-#recent-list button { min-height: 44px; padding: 0 16px; border-radius: 22px; background: #4f2a5b; white-space: nowrap; }
+/* The list under the search box lies over the page, so nothing below it moves */
+#form { position: relative; }
+#drop { position: absolute; inset: calc(100% + 8px) 0 auto; max-height: min(70dvh, 520px); overflow-y: auto; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--edge), 0 16px 40px rgb(23 19 26 / 0.28); }
+#list-top { display: flex; justify-content: space-between; align-items: center; min-height: 40px; padding: 4px 16px 0; color: var(--soft); font-size: 14px; }
+#list li { cursor: pointer; padding: 9px 16px; border-top: 1px solid var(--line); }
+#list-top[hidden] + #list li:first-child { border-top: 0; }
+#list li[aria-selected="true"] { background: var(--lilac); }
+#list li[data-company] { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; align-items: baseline; }
+#list b { font-weight: 600; }
+#list .status { font-size: 14px; }
+.detail { grid-column: 1 / -1; color: var(--soft); font-size: 14px; }
+.detail mark { color: var(--ink); }
+.recent { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.recent svg { width: 18px; color: var(--soft); }
+.recent span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.all { display: flex; align-items: center; min-height: 48px; color: var(--purple); font-weight: 550; }
 
 .examples { display: grid; gap: 8px; margin-top: 18px; }
 .examples p { margin-bottom: 2px; color: var(--pale); font-size: 15px; }
@@ -83,19 +94,21 @@ header h1 { margin-top: 26px; font-size: clamp(36px, 5vw, 52px); line-height: 1.
 
 .searching header { position: sticky; top: -38px; z-index: 1; } /* the brand line scrolls away, the search box stays */
 .searching header .wrap { padding-block: 12px 14px; }
-.searching :is(header h1, .lead, #recent, .examples) { display: none; }
+.searching :is(header h1, .lead, .examples) { display: none; }
 .searching #form { height: 52px; margin-top: 10px; }
 
 /* The glide between the two headers: these parts move, the rest fades */
 header { view-transition-name: header; }
 .brand { view-transition-name: brand; }
 #form { view-transition-name: search; }
+#drop { view-transition-name: drop; } /* on its own, so it fades out over the page */
 ::view-transition { pointer-events: none; }
 :root:active-view-transition #form { box-shadow: none; transition: none; } /* the purple ring comes back once it lands */
 ::view-transition-group(*) { animation-duration: 0.24s; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
 ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0.16s; }
+::view-transition-old(*) { animation-duration: 0.08s; } /* the old page leaves first, so two texts never overlap for long */
 ::view-transition-group(header) { background: var(--plum); overflow: clip; }
-::view-transition-group(search) { background: #fff; border-radius: 12px; }
+::view-transition-group(search) { background: #fff; border-radius: 12px; overflow: clip; }
 ::view-transition-old(header), ::view-transition-new(header),
 ::view-transition-old(search), ::view-transition-new(search) { height: 100%; object-fit: none; object-position: left top; } /* do not stretch the text */
 
@@ -113,7 +126,6 @@ header { view-transition-name: header; }
 
 #found { min-height: 100vh; padding-block: 12px 56px; }
 .top { display: flex; flex-direction: column-reverse; gap: 16px; }
-#summary { min-height: 52px; } /* room for a one-line note, so results stay put when it comes and goes */
 #summary h1 { font-size: 21px; line-height: 1.25; font-weight: 620; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 #summary p { max-width: 80ch; margin-top: 4px; color: var(--soft); font-size: 15px; line-height: 1.45; }
 .link { color: var(--purple); text-decoration: underline; text-underline-offset: 3px; padding-block: 8px; margin-block: -8px; }
@@ -139,6 +151,7 @@ header { view-transition-name: header; }
 .row { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: baseline; padding-block: 9px 11px; }
 .row + .row { border-top: 1px solid var(--line); }
 .row b { font-weight: 600; }
+.chosen { background: var(--lilac); box-shadow: -8px 0 var(--lilac), 8px 0 var(--lilac); }
 .columns, .date, .capital { display: none; }
 .old, .number { grid-column: 1 / -1; font-size: 14px; }
 
@@ -190,7 +203,7 @@ footer .wrap { padding-block: 20px 32px; }
 
 @media (hover: hover) {
   .examples button:hover { background: #4b2358; }
-  #recent-list button:hover { background: #643b72; }
+  #list li:hover { background: var(--lilac); }
   .browse button:hover, #options label:not(.off):hover { background: var(--lilac); box-shadow: 0 0 0 0 #fff, -8px 0 var(--lilac), 8px 0 var(--lilac); }
   .filter:not(.on, :has(:disabled)):hover { border-color: var(--purple); }
   .second:hover, #more:hover, #clear:hover { background: var(--lilac); }
@@ -200,7 +213,6 @@ footer .wrap { padding-block: 20px 32px; }
 /* ---------- Tablet and up ---------- */
 
 @media (min-width: 721px) {
-  #recent-list { flex-wrap: wrap; }
   .examples { grid-template-columns: repeat(3, 1fr); }
   .examples p { grid-column: 1 / -1; }
   .examples button { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; padding: 10px 16px; }
