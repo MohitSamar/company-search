@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Company search</title>
-  <meta name="claude:search" content="A company search page over a sample list of 600 made-up Indian companies. People type a name, an old name or a company number, spelling mistakes included, and narrow the list by state and status. Same-name companies are grouped so they can be told apart. White page under a deep plum search band. Also called a company lookup or MCA name search.">
+  <meta name="claude:search" content="A company search page over a sample list of 600 made-up Indian companies. People type a name, an old name or a company number, spelling mistakes included, and narrow the list by state and status. Same-name companies are grouped so they can be told apart. Styled after filesure.in: white bar, soft purple backdrop, white cards. Also called a company lookup or MCA name search.">
   <meta name="description" content="Find a company by its name, an old name or its company number.">
-  <meta name="theme-color" content="#34123f">
+  <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="icon.png">
   <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
@@ -17,7 +17,7 @@
     <div class="wrap">
       <a class="brand" id="logo" href="./"><img src="logo.png" alt="FileSure, go to the home page" width="142" height="20"></a>
       <span class="note">Sample list<span> of made-up companies</span></span>
-      <h1>Find a company</h1>
+      <h1>Find a <span>company</span></h1>
       <p class="lead">Search by name, old name or company number.</p>
       <form id="form" role="search">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
@@ -28,6 +28,7 @@
         <button type="button" id="clear" aria-label="Clear search" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
         </button>
+        <button class="main" id="go"><span>Search</span><svg viewBox="0 0 24 24" role="img" aria-label="Search"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
         <!-- Matches while typing, or recent searches before typing -->
         <div id="drop" hidden>
           <div id="list-top"><span id="list-title"></span><button type="button" class="link" id="forget">Clear</button></div>
@@ -35,10 +36,10 @@
         </div>
       </form>
       <div class="examples">
-        <p>Try one of these</p>
-        <button type="button" data-search="Blupeak Chemicals"><b>Blupeak Chemicals</b> <span>A misspelt name<i>. Finds Bluepeak Chemicals.</i></span></button>
-        <button type="button" data-search="Everline Foods"><b>Everline Foods</b> <span>An old name<i>. Finds Quillon Agro India.</i></span></button>
-        <button type="button" data-search="100411"><b>100411</b> <span>Last 6 digits of the number<i>. Finds one exact company.</i></span></button>
+        <p>Try</p>
+        <button type="button" data-search="Blupeak Chemicals"><b>Blupeak Chemicals</b> <span>A misspelt name</span></button>
+        <button type="button" data-search="Everline Foods"><b>Everline Foods</b> <span>An old name</span></button>
+        <button type="button" data-search="100411"><b>100411</b> <span>Last 6 digits of the number</span></button>
       </div>
     </div>
   </header>

@@ -10,6 +10,7 @@
 - **No dead ends in the filters.** Each choice shows how many companies it leads to, and a choice with none cannot be picked.
 - **Paid-up capital is left out on a phone.** State, year, status and number are enough to tell companies apart there.
 
+- **Look like filesure.in.** Mohit asked for one consistent design and sent screenshots of the site. The white bar, the purple backdrop with plus signs, the search box with its button, the white cards and the tinted status labels follow it, with colours measured from the screenshots. Menus and buttons for things this page cannot do, such as Pricing or a search for directors, were left out. The colours are at the top of `style.css`.
 - **Keep the page still while someone types.** Matches show in a list under the search box, and the page behind it does not change. It changes once, when the person presses Enter, picks a company or picks "See all". The same list shows recent searches when the box is clicked. "No match" waits a moment, because the name may be half typed. This is `openList()` and `showResults()` in `app.js`.
 
 The first version came from one Claude chat. A second one reviewed it and drew a mockup, and Mohit chose to apply all of it.

@@ -13,6 +13,7 @@ const CROSS = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M1
 const ARROW = `<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg>`;
 const CLOCK = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>`;
 const COPY = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`;
+const BUILDING = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V5h8v15M13 10h6v10M3 20h18M8 9h2M8 12.5h2M8 16h2M16 13.5v.01M16 16.5v.01"/></svg>`;
 const $ = (id) => document.getElementById(id);
 
 let index; // the prepared company list
@@ -124,10 +125,10 @@ function drawResults(shown) {
     const note = sameNameNote(group);
     const oldNamesBegin = group.matchedOld && i > 0 && !groups[i - 1].matchedOld;
     html += `
+      ${i === 0 ? `<div class="row columns" aria-hidden="true"><span>State</span><span>Incorporated</span><span>Status</span><span>Paid-up capital</span><span>Old name</span><span>Company number</span></div>` : ""}
       ${oldNamesBegin ? `<h2 class="divider">Used to have this name</h2>` : ""}
       <section>
         <h3>${escapeHtml(group.name)}</h3>${note ? `<p class="same">${note}</p>` : ""}
-        ${i === 0 ? `<div class="row columns" aria-hidden="true"><span>State</span><span>Incorporated</span><span>Status</span><span>Paid-up capital</span><span>Old name</span><span>Company number</span></div>` : ""}
         <ul>${group.results.slice(0, left).map(companyRow).join("")}</ul>
       </section>`;
     left -= group.results.length;
@@ -295,7 +296,7 @@ function help(text, found) {
 
 // ---------- Filters ----------
 
-// A plain button, or a filled one with a cross when a filter is in use
+// A plain button, or a purple one with a cross when a filter is in use
 function filterButton(field, canFilter) {
   const value = picked[field];
   return `
@@ -405,7 +406,7 @@ function openList() {
       [allLine("See what to try next")]), 400);
     return;
   }
-  const title = found.close ? "Nothing is spelt exactly that way. Closest matches:" : "";
+  const title = found.close ? "Nothing is spelt exactly that way. Closest matches:" : "Companies";
   const all = `See ${allowed.length === 1 ? "this result" : `all ${allowed.length} results`}`;
   drawList(title, [...allowed.slice(0, LIST_MAX).map(companyLine), allLine(all)]);
 }
@@ -433,9 +434,11 @@ const recentLine = (text) => `class="recent" data-search="${escapeHtml(text)}">$
 const allLine = (label) => `class="all" data-all>${label}`;
 const companyLine = ({ company, matchedOld, highlight }) => `
   data-company="${escapeHtml(company.company_number)}">
-  <b>${escapeHtml(company.name)}</b>
+  <span class="tile">${BUILDING}</span>
+  <b>${markWords(company.name, matchedOld ? [] : highlight)}</b>
   <span class="status ${statusClass(company.status)}">${escapeHtml(company.status)}</span>
-  <span class="detail">${escapeHtml(company.state)}, ${company.incorporated.slice(0, 4)}${matchedOld ? ` · Formerly ${markWords(company.old_name, highlight)}` : ""}</span>`;
+  ${matchedOld ? `<span class="formerly">Formerly ${markWords(company.old_name, highlight)}</span>` : ""}
+  <span class="detail">${escapeHtml(company.state)} · Incorporated ${dayAndMonth(company.incorporated)} ${company.incorporated.slice(0, 4)} · ${escapeHtml(company.company_number)}</span>`;
 
 // Arrow keys: moves the marked line, and wraps round at the ends
 function moveInList(step) {
@@ -554,8 +557,13 @@ function listen() {
     event.preventDefault();
     const text = $("query").value;
     if (active >= 0) return pickLine($("list").children[active]);
+    if (!text.trim()) {
+      $("query").focus();
+      return openList(); // nothing to search for yet, so offer the recent searches
+    }
     showResults(text);
   });
+  $("go").addEventListener("mousedown", (event) => event.preventDefault());
   $("clear").addEventListener("click", () => {
     $("query").value = "";
     $("query").focus();
