@@ -10,6 +10,8 @@
 - **No dead ends in the filters.** Each choice shows how many companies it leads to, and a choice with none cannot be picked.
 - **Paid-up capital is left out on a phone.** State, year, status and number are enough to tell companies apart there.
 
+- **Keep the page still while someone types.** The results wait for a short pause in the typing, and "no match" waits a little longer, because the name may be half typed. The filters and the note keep their place, so the list does not jump. The search box glides when the header shrinks.
+
 The first version came from one Claude chat. A second one reviewed it and drew a mockup, and Mohit chose to apply all of it.
 
 ## Mistakes the AI made
@@ -21,3 +23,4 @@ The first version came from one Claude chat. A second one reviewed it and drew a
 - **Long text missed a name typed as two words.** "Lotus Field Software" worked in the search box but was not found inside a pasted sentence. Claude found it by trying nine sample texts. The fix is in `searchInside()` in `search.js`.
 - **One word crashed the search, and every test passed.** Searching "constructor" stopped the page updating. Short forms such as "pvt" were kept in a plain JavaScript object, and every plain object also has a hidden built-in property called `constructor`. So the lookup gave back a function instead of a word. It came up when Mohit asked Claude to go through the code again, only to break it. The fix is to use a `Map`, which holds only what is put in it, and a test covers it.
 - **"No company matches" flashed while a correct name was being typed.** "Girnar Infra Pv" found nothing on the way to "Girnar Infra Pvt". The same review found it. A test now types every name in the list letter by letter.
+- **The page jumped about while typing.** It redrew on every key, the filter buttons came and went with the number of results, and the search box jumped to its new place at the first letter. Claude had only checked still pictures, which do not show movement. Mohit noticed it by using the page. The fix is in `typing()` and `render()` in `app.js`.

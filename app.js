@@ -113,6 +113,8 @@ function sameNameNote(group) {
     : `${here} of ${total} companies with this exact name`;
 }
 
+let drawnResults = "";
+
 function drawResults(shown) {
   let left = visible; // rows we may still draw
   let html = "";
@@ -129,7 +131,8 @@ function drawResults(shown) {
       </section>`;
     left -= group.results.length;
   });
-  $("results").innerHTML = html;
+  if (html !== drawnResults) $("results").innerHTML = html; // same list, so leave it alone
+  drawnResults = html;
 
   const hidden = shown.length - visible;
   $("more").hidden = hidden <= 0;
@@ -140,10 +143,27 @@ function drawResults(shown) {
 
 const matches = (field) => ({ company }) => !picked[field] || company[field] === picked[field];
 
-function render() {
+const isSearching = () => Boolean($("query").value.trim() || picked.state || picked.status);
+let firstDraw = true;
+
+// Draws the page. Going between the first page and the results moves the search
+// box a long way, so there the browser glides it across instead of jumping.
+async function render() {
+  const switching = isSearching() !== document.body.classList.contains("searching");
+  const canGlide = document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (firstDraw || !switching || !canGlide) {
+    firstDraw = false;
+    return draw();
+  }
+  const glide = document.startViewTransition(draw);
+  glide.ready.catch(() => {}); // a newer change can cut the glide short, which is fine
+  await glide.updateCallbackDone;
+}
+
+function draw() {
   const text = $("query").value;
   const filtered = Boolean(picked.state || picked.status);
-  const searching = Boolean(text.trim()) || filtered;
+  const searching = isSearching();
 
   document.body.classList.toggle("searching", searching);
   $("home").hidden = searching;
@@ -155,8 +175,8 @@ function render() {
   const found = search(text, index);
   const shown = found.results.filter(matches("state")).filter(matches("status"));
 
-  $("filters").hidden = !filtered && found.results.length <= 1; // nothing to narrow down
-  $("filters").innerHTML = filterButton("state") + filterButton("status");
+  const canFilter = filtered || found.results.length > 1;
+  $("filters").innerHTML = filterButton("state", canFilter) + filterButton("status", canFilter);
   $("summary").innerHTML = summary(text, found, shown);
   drawResults(shown);
   $("help").innerHTML = shown.length ? "" : help(text, found);
@@ -275,11 +295,11 @@ function help(text, found) {
 // ---------- Filters ----------
 
 // A plain button, or a filled one with a cross when a filter is in use
-function filterButton(field) {
+function filterButton(field, canFilter) {
   const value = picked[field];
   return `
     <div class="filter ${value ? "on" : ""}">
-      <button type="button" data-pick="${field}" aria-haspopup="dialog">${escapeHtml(value || ANY[field])}${value ? "" : ARROW}</button>
+      <button type="button" data-pick="${field}" aria-haspopup="dialog" ${canFilter ? "" : "disabled"}>${escapeHtml(value || ANY[field])}${value ? "" : ARROW}</button>
       ${value ? `<button type="button" data-unpick="${field}" aria-label="Clear ${escapeHtml(value)}">${CROSS}</button>` : ""}
     </div>`;
 }
@@ -404,20 +424,34 @@ function readFromAddress() {
 
 // ---------- Clicks and typing ----------
 
+let redraw; // timer that waits for a short pause in the typing
+
 // Something changed: show the new results from the top
-function startAgain() {
+async function startAgain() {
+  clearTimeout(redraw);
   visible = PAGE_SIZE;
-  render();
+  await render();
   scrollTo(0, 0);
 }
 
-function goHome(target) {
+// Redrawing on every key makes the page jump about, so wait for a short pause.
+// Wait longer before saying "no match", as the name may only be half typed.
+function typing() {
+  $("clear").hidden = !$("query").value;
+  clearTimeout(redraw);
+  redraw = setTimeout(() => {
+    if (search($("query").value, index).results.length) startAgain();
+    else redraw = setTimeout(startAgain, 400);
+  }, 200);
+}
+
+async function goHome(target) {
   remember();
   $("query").value = "";
   picked = { state: "", status: "" };
-  startAgain();
   if (target === "query") $("query").focus();
-  else $("browse").scrollIntoView();
+  await startAgain();
+  if (target === "browse") $("browse").scrollIntoView();
 }
 
 async function copyNumber(button) {
@@ -454,13 +488,14 @@ function clicked(button) {
 
 function listen() {
   $("query").addEventListener("input", () => {
-    startAgain();
+    typing();
     clearTimeout(pause);
     pause = setTimeout(remember, 2000);
   });
   $("query").addEventListener("change", remember); // Enter, or a click elsewhere
   $("form").addEventListener("submit", (event) => {
     event.preventDefault();
+    startAgain();
     $("query").blur(); // closes the phone keyboard so the results show
   });
   $("clear").addEventListener("click", () => {

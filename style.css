@@ -20,7 +20,8 @@
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
 
-html:has(dialog[open]) { overflow: hidden; }
+html { overflow-y: scroll; } /* always there, so the page does not shift sideways */
+html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 body {
   margin: 0;
   background: #fff;
@@ -56,6 +57,7 @@ header h1 { margin-top: 26px; font-size: clamp(36px, 5vw, 52px); line-height: 1.
 .lead { margin: 10px 0 18px; color: var(--pale); }
 
 #form { display: flex; align-items: center; height: 54px; padding: 0 5px 0 16px; border-radius: 12px; background: #fff; color: var(--ink); }
+#form { transition: box-shadow 0.15s; }
 #form:focus-within { box-shadow: 0 0 0 4px #b566c9; }
 #form > svg { color: var(--purple); }
 #query { flex: 1; height: 100%; padding: 0 10px; border: 0; outline: 0; background: none; font-size: 17px; text-overflow: ellipsis; appearance: none; }
@@ -84,6 +86,19 @@ header h1 { margin-top: 26px; font-size: clamp(36px, 5vw, 52px); line-height: 1.
 .searching :is(header h1, .lead, #recent, .examples) { display: none; }
 .searching #form { height: 52px; margin-top: 10px; }
 
+/* The glide between the two headers: these parts move, the rest fades */
+header { view-transition-name: header; }
+.brand { view-transition-name: brand; }
+#form { view-transition-name: search; }
+::view-transition { pointer-events: none; }
+:root:active-view-transition #form { box-shadow: none; transition: none; } /* the purple ring comes back once it lands */
+::view-transition-group(*) { animation-duration: 0.24s; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0.16s; }
+::view-transition-group(header) { background: var(--plum); overflow: clip; }
+::view-transition-group(search) { background: #fff; border-radius: 12px; }
+::view-transition-old(header), ::view-transition-new(header),
+::view-transition-old(search), ::view-transition-new(search) { height: 100%; object-fit: none; object-position: left top; } /* do not stretch the text */
+
 /* ---------- Browse ---------- */
 
 #home { display: grid; gap: 32px 64px; padding-block: 24px 48px; }
@@ -96,8 +111,9 @@ header h1 { margin-top: 26px; font-size: clamp(36px, 5vw, 52px); line-height: 1.
 
 /* ---------- Summary and filters ---------- */
 
-#found { min-height: 60vh; padding-block: 12px 56px; }
+#found { min-height: 100vh; padding-block: 12px 56px; }
 .top { display: flex; flex-direction: column-reverse; gap: 16px; }
+#summary { min-height: 52px; } /* room for a one-line note, so results stay put when it comes and goes */
 #summary h1 { font-size: 21px; line-height: 1.25; font-weight: 620; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 #summary p { max-width: 80ch; margin-top: 4px; color: var(--soft); font-size: 15px; line-height: 1.45; }
 .link { color: var(--purple); text-decoration: underline; text-underline-offset: 3px; padding-block: 8px; margin-block: -8px; }
@@ -106,6 +122,8 @@ header h1 { margin-top: 26px; font-size: clamp(36px, 5vw, 52px); line-height: 1.
 .filter { flex: 1 1 auto; display: flex; height: 44px; border: 1px solid var(--edge); border-radius: 10px; font-size: 15px; white-space: nowrap; }
 .filter [data-pick] { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 0 14px; border-radius: 9px; }
 .filter [data-pick] svg { width: 12px; }
+.filter:has(:disabled) { opacity: 0.45; }
+.filter :disabled { cursor: default; }
 .filter.on { border-color: var(--plum); background: var(--plum); color: #fff; }
 .filter.on [data-pick] { padding-right: 0; }
 .filter [data-unpick] { display: grid; place-items: center; width: 44px; border-radius: 9px; }
@@ -174,7 +192,7 @@ footer .wrap { padding-block: 20px 32px; }
   .examples button:hover { background: #4b2358; }
   #recent-list button:hover { background: #643b72; }
   .browse button:hover, #options label:not(.off):hover { background: var(--lilac); box-shadow: 0 0 0 0 #fff, -8px 0 var(--lilac), 8px 0 var(--lilac); }
-  .filter:not(.on):hover { border-color: var(--purple); }
+  .filter:not(.on, :has(:disabled)):hover { border-color: var(--purple); }
   .second:hover, #more:hover, #clear:hover { background: var(--lilac); }
   .main:hover { background: #7f3892; }
 }
