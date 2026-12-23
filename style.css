@@ -53,9 +53,10 @@ header .wrap { display: grid; grid-template: 60px / auto 1fr auto; align-items: 
 header .wrap > :not(.brand, .home, .note) { grid-column: 1 / -1; justify-self: center; }
 .brand { justify-self: start; padding-block: 12px; margin-block: -12px; border-radius: 4px; }
 .brand img { display: block; width: 135px; height: 19px; }
-.home { justify-self: start; display: flex; align-items: center; gap: 7px; min-height: 44px; margin: -8px 0 -8px 20px; padding-inline: 12px; border-radius: 8px; color: var(--soft); text-decoration: none; }
-.home svg { width: 18px; }
-.note { color: var(--soft); font-size: 14px; line-height: 28px; }
+/* The letters sit a little high in their line, so the top padding brings them level with the logo */
+.home { justify-self: start; display: flex; align-items: center; gap: 7px; min-height: 44px; margin: -8px 0 -8px 20px; padding: 3px 12px 0; border-radius: 8px; color: var(--soft); text-decoration: none; }
+.home svg { width: 18px; margin-bottom: 1px; }
+.note { padding-top: 2px; color: var(--soft); font-size: 14px; line-height: 26px; }
 @media (max-width: 479px) { /* a phone has no room for the note, which the footer repeats */
   .note { display: none; }
   .home { grid-column: 2 / -1; justify-self: end; margin-right: -12px; }
