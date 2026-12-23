@@ -20,6 +20,7 @@ There is nothing to install or build. The page is plain HTML, CSS and JavaScript
 | `companies.csv` | The company list, unchanged. |
 | `tests/` | 39 difficult searches with the companies each should find, and checks for every bug fixed so far. |
 | `NOTES.md` | Design decisions, and mistakes made along the way. |
+| `chats/` | The conversations with Claude behind this project. |
 
 ## How the search works
 
