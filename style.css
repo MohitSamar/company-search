@@ -49,12 +49,17 @@ svg { flex: none; width: 22px; fill: none; stroke: currentColor; stroke-width: 2
 /* ---------- Header: first visit ---------- */
 
 header { position: relative; z-index: 1; background: #fff; border-bottom: 1px solid var(--line); }
-header .wrap { display: grid; grid-template: 60px / 1fr auto; align-items: center; padding-bottom: 40px; text-align: center; }
-header .wrap > :not(.brand, .note) { grid-column: 1 / -1; justify-self: center; }
+header .wrap { display: grid; grid-template: 60px / auto 1fr auto; align-items: center; padding-bottom: 40px; text-align: center; }
+header .wrap > :not(.brand, .home, .note) { grid-column: 1 / -1; justify-self: center; }
 .brand { justify-self: start; padding-block: 12px; margin-block: -12px; border-radius: 4px; }
 .brand img { display: block; width: 135px; height: 19px; }
+.home { justify-self: start; display: flex; align-items: center; gap: 7px; min-height: 44px; margin: -8px 0 -8px 20px; padding-inline: 12px; border-radius: 8px; color: var(--soft); text-decoration: none; }
+.home svg { width: 18px; }
 .note { color: var(--soft); font-size: 14px; line-height: 28px; }
-@media (max-width: 479px) { .note span { display: none; } }
+@media (max-width: 479px) { /* a phone has no room for the note, which the footer repeats */
+  .note { display: none; }
+  .home { grid-column: 2 / -1; justify-self: end; margin-right: -12px; }
+}
 @media (min-width: 721px) and (max-width: 1079px) { .searching .note { display: none; } } /* room for the search box */
 header h1 { margin-top: 40px; font-size: clamp(38px, 5vw, 60px); line-height: 1.05; font-weight: 650; letter-spacing: -0.045em; }
 header h1 span { color: var(--purple); }
@@ -139,6 +144,7 @@ header::after {
 /* The glide between the two headers: these parts move, the rest fades */
 header { view-transition-name: header; }
 .brand { view-transition-name: brand; }
+.home { view-transition-name: home; }
 #form { view-transition-name: search; }
 #drop { view-transition-name: drop; } /* on its own, so it fades out over the page */
 ::view-transition { pointer-events: none; }
@@ -246,6 +252,7 @@ footer .wrap { padding-block: 28px; }
   #list li:hover { background: var(--lilac); }
   .browse button:hover, #options label:not(.off):hover { background: var(--lilac); }
   .filter:not(.on, :has(:disabled)):hover { border-color: var(--purple); }
+  .home:hover { background: var(--lilac); color: var(--deep); }
   .second:hover, #more:hover { background: var(--lilac); }
   .main:hover { background: #7f3892; }
 }
@@ -254,7 +261,8 @@ footer .wrap { padding-block: 28px; }
 
 @media (min-width: 721px) {
   .searching header { top: 0; }
-  .searching header .wrap { display: flex; align-items: center; gap: 32px; padding-block: 10px; }
+  .searching header .wrap { display: flex; align-items: center; gap: 24px; padding-block: 10px; }
+  .searching .home { margin-left: -4px; }
   .searching #form { flex: 1; order: 1; height: 48px; margin: 0; }
   .searching #go { height: 34px; }
   .searching .note { order: 2; margin-left: auto; }

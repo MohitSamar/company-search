@@ -579,7 +579,7 @@ function listen() {
     saveRecent([]);
     closeList();
   });
-  $("logo").addEventListener("click", (event) => {
+  $("go-home").addEventListener("click", (event) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey) return; // opening a new tab
     event.preventDefault();
     goHome();
