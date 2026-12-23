@@ -17,12 +17,12 @@ There is nothing to install or build. The page is plain HTML, CSS and JavaScript
 | `app.js` | Reads the search box and filters, draws the results. |
 | `index.html`, `style.css` | The page and its look. |
 | `companies.csv` | The company list, unchanged. |
-| `tests/` | 39 difficult searches with the companies each should find, and a few extra checks. |
+| `tests/` | 39 difficult searches with the companies each should find, and checks for every bug fixed so far. |
 | `NOTES.md` | Design decisions, and mistakes made along the way. |
 
 ## How the search works
 
-1. If the text matches a company number, use that. Spaces, lower case, and O typed for 0 are fine.
+1. If the text has a company number in it, use that. Spaces, lower case, O typed for 0, and words around it ("CIN: ...") are fine. The last six digits are enough.
 2. Otherwise, split the text into words. "Pvt" and "Ltd" become "Private" and "Limited", and these never decide a match.
 3. For each word, find the words in the list it could mean. Try exact spelling or the start of a word first, then words that sound the same, then words with one or two typos. Stop at the first step that finds something.
 4. A company matches when every word is found in its current name, or every word is found in its old name.

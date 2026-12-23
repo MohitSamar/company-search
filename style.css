@@ -93,8 +93,8 @@ header h1 { margin-top: 26px; font-size: clamp(36px, 5vw, 52px); line-height: 1.
 #summary p { max-width: 80ch; margin-top: 4px; color: var(--soft); font-size: 15px; line-height: 1.45; }
 .link { color: var(--purple); text-decoration: underline; text-underline-offset: 3px; padding-block: 8px; margin-block: -8px; }
 
-.filters { display: flex; gap: 8px; }
-.filter { flex: 1; display: flex; height: 44px; border: 1px solid var(--edge); border-radius: 10px; font-size: 15px; white-space: nowrap; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.filter { flex: 1 1 auto; display: flex; height: 44px; border: 1px solid var(--edge); border-radius: 10px; font-size: 15px; white-space: nowrap; }
 .filter [data-pick] { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 0 14px; border-radius: 9px; }
 .filter [data-pick] svg { width: 12px; }
 .filter.on { border-color: var(--plum); background: var(--plum); color: #fff; }

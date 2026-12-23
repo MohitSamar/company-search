@@ -111,3 +111,44 @@ test("suggestions name the missing word and keep the ones we know", () => {
   assert.deepEqual(ideas, [{ phrase: "girnar", count: 24 }]);
   assert.deepEqual(suggest("Tata Motors", index), { missing: ["tata", "motors"], ideas: [] });
 });
+
+test("words that are built into JavaScript are just words", () => {
+  for (const word of ["constructor", "girnar constructor", "__proto__", "toString", "hasOwnProperty"]) {
+    assert.equal(search(word, index).results.length, 0);
+    suggest(word, index);
+  }
+});
+
+test("typing any name letter by letter never shows 'no match'", () => {
+  const names = companies.flatMap((c) => [c.name, c.old_name]).filter(Boolean);
+  const typed = new Set(names.flatMap((name) => {
+    const short = name.replace("Private", "Pvt").replace("Limited", "Ltd");
+    return [name, short].flatMap((text) => [...text].map((_, i) => text.slice(0, i + 1)));
+  }));
+  const misses = [...typed].filter((text) => search(text, index).results.length === 0);
+  assert.deepEqual(misses, []);
+});
+
+test("a company number is found with words around it", () => {
+  const cin = "U91543WB1991PTC100411";
+  for (const text of [
+    "CIN: 100411",
+    "No. 100411",
+    "Girnar 100411",
+    "CIN: U91543 WB 1991 PTC 100411",
+    "CIN: U91543WB1991PTC1OO411",
+  ]) {
+    assert.deepEqual(numbers(search(text, index).results), [cin], text);
+  }
+  // a PIN code in a letter is not a company number, even when one ends the same way
+  assert.ok(companies.some((c) => c.company_number.endsWith("110001")));
+  const letter = search("Please write to our office at Connaught Place, New Delhi 110001", index);
+  assert.equal(letter.results.length, 0);
+});
+
+test("suggestions count only what the filters allow", () => {
+  const inKerala = ({ company }) => company.state === "Kerala";
+  const [idea] = suggest("Girnar Motors", index, inKerala).ideas;
+  assert.equal(idea.count, search("Girnar", index).results.filter(inKerala).length);
+  assert.deepEqual(suggest("Girnar Motors", index, () => false).ideas, []);
+});

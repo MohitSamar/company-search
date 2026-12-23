@@ -179,6 +179,9 @@ function summary(text, found, shown) {
   if (!shown.length) return heading(`No match for ${quote(text)} here`, filterNote());
 
   if (found.close && found.kind === "number") return heading(...closeNumber(found, shown), filterNote());
+  if (found.kind === "number" && found.used.length) {
+    return heading(`${count} for ${quote(found.used[0])}`, "We used the company number in your text and left out the rest.", filterNote());
+  }
   if (found.used?.length) {
     const used = found.used.slice(0, 3).map(quote).join(", ");
     return heading(
@@ -245,13 +248,17 @@ function help(text, found) {
     return `<div class="box"><p>Names in this list are in English. Type the name in letters A to Z, or type the company number.</p></div>`;
   }
 
-  const { missing, ideas } = suggest(text, index);
+  // Shorter searches that work with the filters in use, or else without them
+  const inFilters = (result) => matches("state")(result) && matches("status")(result);
+  let { missing, ideas } = suggest(text, index, inFilters);
+  const noFilters = !ideas.length && (picked.state || picked.status);
+  if (noFilters) ideas = suggest(text, index).ideas;
   let problem = "No company has all of these words together";
   if (missing.length > 2) problem = "Some of these words are not in any name here";
   else if (missing.length) problem = `${listWords(missing)} ${missing.length === 1 ? "is" : "are"} not in any name here`;
 
   const buttons = ideas.map(({ phrase, count }, i) =>
-    `<button type="button" class="${i === 0 ? "main" : "second"}" data-search="${escapeHtml(capital(phrase))}">Show ${plural(count)} for ${quote(capital(phrase))}</button>`
+    `<button type="button" class="${i === 0 ? "main" : "second"}" data-search="${escapeHtml(capital(phrase))}" ${noFilters ? "data-reset" : ""}>Show ${plural(count)} for ${quote(capital(phrase))}${noFilters ? " without the filters" : ""}</button>`
   );
   const oneWord = ideas.length === 1 && !ideas[0].phrase.includes(" ");
   const advice = oneWord ? `${listWords([ideas[0].phrase])} is. Search for that word alone.` : "A shorter search does find something.";
@@ -382,12 +389,12 @@ function clicked(button) {
   if (pick) return openPicker(pick);
   if (home) return goHome(home);
 
+  if (reset !== undefined) picked = { state: "", status: "" };
   if (phrase) $("query").value = phrase;
   else if (unpick) picked[unpick] = "";
   else if (state) picked.state = state;
   else if (status) picked.status = status;
-  else if (reset !== undefined) picked = { state: "", status: "" };
-  else return;
+  else if (reset === undefined) return;
   startAgain();
 }
 
@@ -425,6 +432,7 @@ function listen() {
     if (button) clicked(button);
   });
   addEventListener("popstate", () => {
+    $("picker").close();
     readFromAddress();
     visible = PAGE_SIZE;
     render();

@@ -11,8 +11,13 @@
 
 // Words that nearly every company has. They never decide if a company matches.
 const LEGAL_WORDS = new Set(["private", "limited", "company", "co", "ms"]);
-const SHORT_FORMS = { pvt: "private", pte: "private", ltd: "limited" };
-const FULL_NUMBER = /[LU]\d{5}[A-Z]{2}\d{4}[A-Z]{3}\d{6}/;
+// A Map, not a plain object: a plain object also answers to built-in names like "constructor".
+const SHORT_FORMS = new Map([["pvt", "private"], ["pte", "private"], ["ltd", "limited"]]);
+const ENDINGS = ["pvt", "pte", "ltd", "private", "limited"];
+const LONG_TEXT = 6; // words
+
+// "U91543WB1991PTC100411", also with spaces in it, or O typed for 0 and I or L for 1
+const FULL_NUMBER = /[LU]\s*[\dOIL]{5}\s*[A-Z]{2}\s*[\dOIL]{4}\s*[A-Z]{3}\s*[\dOIL]{6}/;
 
 // ---------- Reading the list ----------
 
@@ -62,7 +67,7 @@ export function toWords(text) {
     .replace(/[^a-z0-9]+/g, " ")
     .split(" ")
     .filter(Boolean)
-    .map((word) => SHORT_FORMS[word] ?? word);
+    .map((word) => SHORT_FORMS.get(word) ?? word);
 }
 
 // ---------- Comparing two words ----------
@@ -184,9 +189,9 @@ function plainNumber(text) {
 }
 
 function searchByNumber(text, entries) {
-  const pasted = text.toUpperCase().match(FULL_NUMBER); // a number inside a longer sentence
-  const typed = plainNumber(pasted ? pasted[0] : text);
-  const used = pasted && text.trim().length > pasted[0].length ? [pasted[0]] : [];
+  const inside = text.toUpperCase().match(FULL_NUMBER); // "CIN: U91543..." or a longer sentence
+  const typed = plainNumber(inside ? inside[0] : text);
+  const used = typed === plainNumber(text) ? [] : [inside[0]];
   const digits = text.replace(/\D/g, "").length;
   if (digits < 3 || typed.length < 4) return null;
 
@@ -203,6 +208,15 @@ function searchByNumber(text, entries) {
   return null;
 }
 
+// "CIN: 100411" or "Girnar 100411": the last six digits with a few words around them.
+// Not for long texts, where six digits are more likely to be a PIN code.
+function searchByLastSix(text, entries) {
+  const digits = text.match(/\b\d{6}\b/)?.[0];
+  if (!digits || text.trim().split(/\s+/).length >= LONG_TEXT) return null;
+  const found = entries.filter((e) => e.company.company_number.endsWith(digits));
+  return found.length ? { found, close: false, used: [digits] } : null;
+}
+
 // Which places in the real number differ from the one typed? [20] is the last digit.
 // Only works when both are the same length; otherwise nothing is marked.
 function differentPlaces(typed, number) {
@@ -212,8 +226,6 @@ function differentPlaces(typed, number) {
 }
 
 // ---------- Company names inside a long text ----------
-
-const LONG_TEXT = 6; // words
 
 // "Notice to M/s Girnar Infra (India) Limited, having its office at..."
 // Starts at each word in turn and takes the longest run of words (6 at most)
@@ -295,24 +307,41 @@ export function search(text, index) {
   }
 
   const byNumber = searchByNumber(text, entries);
-  if (byNumber) {
-    const results = byNumber.found
-      .map(({ company }) => ({
-        company,
-        matchedOld: false,
-        highlight: [],
-        wrongPlaces: differentPlaces(byNumber.typed, company.company_number),
-      }))
-      .sort((a, b) => compareCompanies(a.company, b.company));
-    return { ...byNumber, kind: "number", results };
-  }
+  if (byNumber) return numberResults(byNumber);
 
   const byName = searchByName(text, index);
-  if (byName.kind === "name" && !byName.results.length) {
-    const inside = searchInside(text, index);
-    if (inside.results.length) return { ...inside, kind: "text", close: false };
-  }
-  return byName;
+  if (byName.kind !== "name" || byName.results.length) return byName;
+
+  // Nothing matched the text as a whole, so try parts of it
+  const sofar = searchByName(withoutUnfinishedEnding(text), index);
+  if (sofar.results.length) return sofar;
+
+  const inside = searchInside(text, index);
+  if (inside.results.length) return { ...inside, kind: "text", close: false };
+
+  const byLastSix = searchByLastSix(text, entries);
+  return byLastSix ? numberResults(byLastSix) : byName;
+}
+
+function numberResults(byNumber) {
+  const results = byNumber.found
+    .map(({ company }) => ({
+      company,
+      matchedOld: false,
+      highlight: [],
+      wrongPlaces: differentPlaces(byNumber.typed, company.company_number),
+    }))
+    .sort((a, b) => compareCompanies(a.company, b.company));
+  return { ...byNumber, kind: "number", results };
+}
+
+// Someone typing "Girnar Infra Pvt Ltd" passes through "Girnar Infra Pv".
+// Leaves out a last word that is the start of "Pvt", "Ltd", "Private" or "Limited".
+function withoutUnfinishedEnding(text) {
+  const words = toWords(text);
+  const last = words.at(-1);
+  const unfinished = words.length > 1 && ENDINGS.some((ending) => ending.startsWith(last));
+  return (unfinished ? words.slice(0, -1) : words).join(" ");
 }
 
 function searchByName(text, index) {
@@ -383,7 +412,8 @@ function compareCompanies(a, b) {
 
 // When nothing matches: which words are the problem, and which shorter
 // searches, made from the words typed, do find something?
-export function suggest(text, index) {
+// "allowed" says which results count, so the numbers agree with the filters.
+export function suggest(text, index, allowed = () => true) {
   const words = [...new Set(toWords(text))].filter(
     (word) => word.length >= 3 && !isLegalWord(word)
   );
@@ -402,7 +432,7 @@ export function suggest(text, index) {
   for (const attempt of attempts) {
     const phrase = attempt.join(" ");
     if (!phrase || ideas.some((idea) => idea.phrase === phrase)) continue;
-    const count = searchByName(phrase, index).results.length;
+    const count = searchByName(phrase, index).results.filter(allowed).length;
     if (count) ideas.push({ phrase, count });
     if (ideas.length === 3) break;
   }
