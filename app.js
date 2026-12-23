@@ -329,6 +329,54 @@ function drawBrowse() {
   ).join("");
 }
 
+// ---------- Recent searches, kept only in this browser ----------
+
+const RECENT_KEY = "recent-searches";
+const RECENT_MAX = 5;
+let recent = []; // newest first
+let pause; // timer that waits for the typing to stop
+
+function loadRecent() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(RECENT_KEY));
+    if (Array.isArray(saved)) recent = saved.filter((text) => typeof text === "string").slice(0, RECENT_MAX);
+  } catch {
+    // Storage is blocked or damaged. Start with an empty list.
+  }
+  drawRecent();
+}
+
+function saveRecent(list) {
+  recent = list;
+  try {
+    localStorage.setItem(RECENT_KEY, JSON.stringify(recent));
+  } catch {
+    // Storage is blocked. The list still works until the page is closed.
+  }
+  drawRecent();
+}
+
+// Keeps the search now in the box, if it finds something. The page searches on
+// every key, so this runs only once the person has stopped typing or moved on.
+function remember() {
+  clearTimeout(pause);
+  const text = $("query").value.trim();
+  if (text.length < 3 || text.length > 1000 || !search(text, index).results.length) return;
+
+  const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+  const others = recent.filter((old) => !same(old, text));
+  // "girnar" and then "girnar infra" is one search that grew, so keep the longer one
+  const grew = others[0] && text.toLowerCase().startsWith(others[0].toLowerCase());
+  saveRecent([text, ...(grew ? others.slice(1) : others)].slice(0, RECENT_MAX));
+}
+
+function drawRecent() {
+  $("recent").hidden = !recent.length;
+  $("recent-list").innerHTML = recent
+    .map((text) => `<li><button type="button" data-search="${escapeHtml(text)}">${escapeHtml(shorten(text))}</button></li>`)
+    .join("");
+}
+
 // ---------- Shareable address: ?q=girnar&state=Delhi ----------
 
 function saveToAddress(values) {
@@ -364,6 +412,7 @@ function startAgain() {
 }
 
 function goHome(target) {
+  remember();
   $("query").value = "";
   picked = { state: "", status: "" };
   startAgain();
@@ -384,10 +433,14 @@ async function copyNumber(button) {
 }
 
 function clicked(button) {
-  const { search: phrase, copy, pick, unpick, state, status, home, reset } = button.dataset;
+  const { search: phrase, copy, pick, unpick, state, status, home, reset, forget } = button.dataset;
   if (copy) return copyNumber(button);
   if (pick) return openPicker(pick);
   if (home) return goHome(home);
+  if (forget !== undefined) {
+    saveRecent([]);
+    return $("query").focus();
+  }
 
   if (reset !== undefined) picked = { state: "", status: "" };
   if (phrase) $("query").value = phrase;
@@ -396,15 +449,22 @@ function clicked(button) {
   else if (status) picked.status = status;
   else if (reset === undefined) return;
   startAgain();
+  if (phrase) remember();
 }
 
 function listen() {
-  $("query").addEventListener("input", startAgain);
+  $("query").addEventListener("input", () => {
+    startAgain();
+    clearTimeout(pause);
+    pause = setTimeout(remember, 2000);
+  });
+  $("query").addEventListener("change", remember); // Enter, or a click elsewhere
   $("form").addEventListener("submit", (event) => {
     event.preventDefault();
     $("query").blur(); // closes the phone keyboard so the results show
   });
   $("clear").addEventListener("click", () => {
+    remember();
     $("query").value = "";
     startAgain();
     $("query").focus();
@@ -452,6 +512,7 @@ async function start() {
   const states = new Set(index.entries.map(({ company }) => company.state));
   choices = { state: [...states].sort(), status: Object.keys(STATUSES) };
   drawBrowse();
+  loadRecent();
   const typedEarly = $("query").value; // typed while the list was loading
   readFromAddress();
   if (typedEarly) $("query").value = typedEarly;

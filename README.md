@@ -31,4 +31,8 @@ There is nothing to install or build. The page is plain HTML, CSS and JavaScript
 6. If a text of six words or more matches nothing, look for company names inside it, such as in a sentence pasted from a letter. The page says which name it used.
 7. If a full company number is one or two characters off, show the closest one and mark what differs.
 
+## Recent searches
+
+The last five searches that found something show under the search box. They are kept in the browser's own storage and never sent anywhere, and "Clear" removes them. A search is kept once the person stops typing for two seconds, presses Enter, or moves on.
+
 The font is Geist, under the SIL Open Font License (`fonts/LICENSE.txt`).
