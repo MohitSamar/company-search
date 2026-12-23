@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Company search</title>
+  <meta name="claude:search" content="A company search page over a sample list of 600 made-up Indian companies. People type a name, an old name or a company number, spelling mistakes included, and narrow the list by state and status. Same-name companies are grouped so they can be told apart. White page under a deep plum search band. Also called a company lookup or MCA name search.">
+  <meta name="description" content="Find a company by its name, an old name or its company number.">
+  <meta name="theme-color" content="#34123f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2334123f'/%3E%3Ccircle cx='14' cy='14' r='6' fill='none' stroke='%23fff' stroke-width='3'/%3E%3Cpath d='M19 19l6 6' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- The header is tall on a first visit and shrinks once there is a search (body.searching) -->
+  <header>
+    <div class="wrap">
+      <strong class="brand">FileSure</strong>
+      <span class="note">Sample list of made-up companies</span>
+      <h1>Find a company</h1>
+      <p class="lead">Search by name, old name or company number. A spelling mistake is fine.</p>
+      <form id="form" role="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+        <input id="query" type="search" aria-label="Company name, old name or company number"
+          placeholder="Company name or number" autocomplete="off" autocapitalize="off"
+          autocorrect="off" spellcheck="false" enterkeyhint="search">
+        <button type="button" id="clear" aria-label="Clear search" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </form>
+      <div class="examples">
+        <p>Try one of these</p>
+        <button type="button" data-search="Blupeak Chemicals"><b>Blupeak Chemicals</b> <span>A misspelt name<i>. Finds Bluepeak Chemicals.</i></span></button>
+        <button type="button" data-search="Everline Foods"><b>Everline Foods</b> <span>An old name<i>. Finds Quillon Agro India.</i></span></button>
+        <button type="button" data-search="100411"><b>100411</b> <span>Last 6 digits of the number<i>. Finds one exact company.</i></span></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Before a search -->
+  <main class="wrap" id="home">
+    <section>
+      <h2 id="browse">Browse by state</h2>
+      <div class="browse two" id="browse-state"></div>
+    </section>
+    <section>
+      <h2>Browse by status</h2>
+      <div class="browse" id="browse-status"></div>
+    </section>
+  </main>
+
+  <!-- After a search -->
+  <main class="wrap" id="found" hidden>
+    <div class="top">
+      <div id="summary" aria-live="polite"></div>
+      <div class="filters" id="filters"></div>
+    </div>
+    <div id="results"></div>
+    <button type="button" id="more" hidden></button>
+    <div id="help"></div>
+  </main>
+
+  <!-- The list of states or statuses: slides up on a phone, drops down on a laptop -->
+  <dialog id="picker" aria-labelledby="picker-title">
+    <form method="dialog">
+      <div class="picker-head">
+        <h2 id="picker-title"></h2>
+        <button aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div id="options"></div>
+      <button class="main" id="picker-done"></button>
+    </form>
+  </dialog>
+
+  <footer><div class="wrap">Built as a take-home project for FileSure. All 600 companies in this list are made up.</div></footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

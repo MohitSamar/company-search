@@ -1,0 +1,40 @@
+id,type,search,state_filter,status_filter,expected_count,expected_company_numbers,expected_names,what_should_happen
+1,Misspelling,Vasundhara Foods,,,1,U47294WB2019PTC116851,Vasundhra Foods India Private Limited,"Everyday spelling; the list drops the second ""a"""
+2,Misspelling,Blupeak Chemicals,,,2,U61825MH1991PTC101233; U17006TN2015PTC180967,Bluepeak Chemicals Private Limited; Nilgirica Steels India Private Limited,Missing letter
+3,Misspelling,Zefyrus Packaging,,,1,U34244WB2018PTC120687,Zephyrus Packaging India Private Limited,Typed by sound
+4,Misspelling,Quilon Software,,,1,U99803WB2021PTC143018,Quillon Software Private Limited,"Single l, like the city"
+5,Misspelling,Orchidail Trading,,,2,U94768MH1999PTC106713; U25735TG2009PTC167815,Orchidale Trading (India) Private Limited; Udayan Chemicals India Private Limited,Typed by sound; includes a company that used this name before
+6,Misspelling,Girnaar Agro,,,1,U12898WB2018PTC135209,Girnar Agro India Private Limited,Doubled vowel
+7,Misspelling,Jaldhara Sofware,,,2,U45284KA1992PLC177953; U30342KA2021PTC132606,Harbourly Chemicals India Private Limited; Jaldhara Software Limited,Typo in the second word; includes a former name
+8,Misspelling,Westbrook Trading,,,2,U10581WB2014PLC113700; U20168UP2022PTC176172,Girnar Logistics India Private Limited; Westbrooke Trading Limited,Common spelling without the e; includes a former name
+9,Misspelling,yashodip infra,,,2,U82332DL2012PLC122879; U72868GJ2008PLC181926,Devgiri Healthcare India Limited; Yashodeep Infra India Limited,"Lower case, typed by sound; includes a former name"
+10,Misspelling,mantahn healthcare,,,2,U25695RJ1996PTC134524; U56181UP1985PTC179871,Manthan Healthcare Private Limited; Nilgirica Packaging Private Limited,Swapped letters; includes a former name
+11,Word forms,lotus field software,,,2,U38073MH1994PTC124797; U53389TG2014PTC159869,Lotusfield Software Private Limited; Yashodeep Healthcare India Private Limited,One word typed as two
+12,Word forms,SOFTWARE FALCONRY,,,4,U43490MH1995PTC104932; U28346DL1997PTC181789; U33535DL1998PTC182063; U22731TN2017PLC173569,Falconry Software India Private Limited; Falconry Software Private Limited; Udayan Steels Limited,"Words in reverse order, capitals"
+13,Word forms,Udayan Infra Pvt. Ltd.,,,1,U64183RJ1994PLC104521,Udayan Infra Limited,The only match is a public Limited company; the wrong ending must not hide it
+14,Word forms,girnar infra (india) limited,,,1,U75355DL2019PLC103562,Girnar Infra (India) Limited,Brackets are ignored safely; this exact name comes first
+15,Old name,Everline Foods,,,1,U91543WB1991PTC100411,Quillon Agro India Private Limited,"Only a former name; show why it matched, e.g. ""Formerly ..."""
+16,Old name,Parvatiya Logistics Pvt Ltd,,,1,U33639UP1993PTC111097,Aarohan Steels Private Limited,"Only a former name; show why it matched, e.g. ""Formerly ..."""
+17,Old name,Rangoliya Infra,,,1,U25671UP2001PTC181378,Westbrooke Infra India Private Limited,"Only a former name; show why it matched, e.g. ""Formerly ..."""
+18,Old name,Harbourly Infra Limited,,,1,U21877DL1996PLC154115,Nilgirica Textiles Limited,"Only a former name; show why it matched, e.g. ""Formerly ..."""
+19,"Old name, misspelt",Falconary Electricals,,,1,U42591UP2003PTC160965,Quillon Logistics Private Limited,Former name with a typo; no company has this name today
+20,Old name also in use,Udayan Healthcare Limited,,,5,U42279DL2015PLC104384; U36867UP2001PLC136990; U77644KL2022PTC152334; U31713TG2013PTC153841; U86586MH2014PLC102740,Udayan Healthcare Limited; Udayan Healthcare Private Limited; Vasundhra Packaging Limited,"Show current holders first, then companies formerly called this, labelled (suggested order)"
+21,Old name also in use,Indrayani Healthcare,,,5,U76948MH1992PTC107398; U23979UP2017PTC128770; U85430KL1987PTC142059; U24017WB2005PTC127948; U28050GJ2000PTC178227,Indrayani Healthcare India Private Limited; Indrayani Healthcare Private Limited; Jaldhara Trading Private Limited; Rangoliya Chemicals Private Limited,"Show current holders first, then companies formerly called this, labelled (suggested order)"
+22,Old name also in use,Aarohan Foods Pvt Ltd,,,4,U86370TN2015PTC152471; U96869UP1985PTC178638; U26090DL2003PTC124112; U30439MH2002PTC168500,Aarohan Foods Private Limited; Parvatiya Packaging India Private Limited; Yashodeep Foods India Private Limited,"Two different companies used to have this name, as well as the current holders"
+23,Near-twins,Manthan Logistics,,,7,U16488TG1997PTC100685; U41667KA1994PTC104110; U36240MH2012PTC125756; U10105KL2018PLC137675; U10578RJ2006PTC147813; U98736TG2000PTC157129; U42931RJ2008PTC175761,Manthan Logistics India Private Limited; Manthan Logistics Limited; Manthan Logistics Private Limited,"All must be visible and tellable apart by state, year, status and number"
+24,Near-twins,Yashodeep Agro,,,7,U80156RJ2000PTC102055; U43645GJ2005PLC112878; U58233WB1995PTC123153; U20269DL1985PTC126715; U54185TN2012PLC152745; U49764DL2015PTC170829; U88446RJ1997PTC180419,Yashodeep Agro India Limited; Yashodeep Agro India Private Limited; Yashodeep Agro Limited; Yashodeep Agro Private Limited,"Includes same-name, same-state, same-status pairs; only year, capital and number separate them"
+25,Near-twins,Kaveriya Trading,,,6,U63583TN2003PTC100274; U34950MH2019PTC101370; U50182KA1985PTC129592; U36548UP1993PTC155348; U66002MH2011PTC161650; U80190KA2024PTC165760,Kaveriya Trading India Private Limited; Kaveriya Trading Private Limited,Same name repeated within one state
+26,Near-twins with filters,Indrayani Chemicals,Rajasthan,Active,2,U56674RJ1991PTC160417; U28295RJ2014PTC169596,Indrayani Chemicals Private Limited,Filters alone cannot separate these; the rows must
+27,Near-twins with filters,Manthan Logistics,Telangana,,2,U16488TG1997PTC100685; U98736TG2000PTC157129,Manthan Logistics Private Limited,State filter narrows the group
+28,Company number,U91543WB1991PTC100411,,,1,U91543WB1991PTC100411,Quillon Agro India Private Limited,Exact number: one result
+29,Company number,u91543 wb1991 ptc100411,,,1,U91543WB1991PTC100411,Quillon Agro India Private Limited,Lower case and spaces
+30,Company number,100411,,,1,U91543WB1991PTC100411,Quillon Agro India Private Limited,Last six digits are unique for every company in the list
+31,Company number,U91543WB1991PTC1OO411,,,1,U91543WB1991PTC100411,Quillon Agro India Private Limited,Letter O typed for zero
+32,No match,Tata Motors,,,0,,,Say nothing matched and suggest what to try; do not show weak guesses as matches
+33,No match,asdfghjkl,,,0,,,Nonsense
+34,No match because of filter,Falconry Infra,Delhi,,0,,,"Falconry Infra exists, but not here; offer to clear the filter"
+35,Odd input,,,,,,,"Empty box: a helpful starting state, not an error"
+36,Odd input,   ,,,,,,Spaces only: same as empty
+37,Odd input,Private Limited,,,,,,Matches nearly everything; ask for more of the name or page the results
+38,Odd input,"<b>Girnar</b> & ""%_*(",,,,,,"Shown as plain text, no crash"
+39,Odd input,Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar Girnar ,,,,,,Very long text: layout holds and the page stays responsive

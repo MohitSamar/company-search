@@ -1,0 +1,21 @@
+# Notes
+
+## Design decisions
+
+- **Say a shared name once, then show what differs.** 308 of the 600 companies share their exact name with another. So the name appears once, and each row under it starts with the state and year. The last six digits of the number are bold because they are different for every company in the list.
+- **The name's current holder comes first.** Companies that used to have it follow under their own heading.
+- **Shrink the header after a search.** The big title helps on a first visit, then gets in the way of the results.
+- **Say what went wrong.** "Girnar Motors" says that "Motors" is not in any name, and offers the 24 Girnar companies. A wrong digit in a company number is marked.
+- **Say when a match is a guess.** If nothing is spelt exactly as typed, the page says these are the closest names. "Tata Motors" finds nothing, and the page does not show unrelated companies.
+- **No dead ends in the filters.** Each choice shows how many companies it leads to, and a choice with none cannot be picked.
+- **Paid-up capital is left out on a phone.** State, year, status and number are enough to tell companies apart there.
+
+The first version came from one Claude chat. A second one reviewed it and drew a mockup, and Mohit chose to apply all of it.
+
+## Mistakes the AI made
+
+- **The wrong company came first, and every test passed.** Searching "girnar infra" put "Girnar Infra (India) Limited" above "Girnar Infra Private Limited". The ranking treated the extra word "India" the same as the ending "Private". The tests checked which companies were found but not the order for a plain name. Claude found it by trying about 45 searches that were not in the test file and reading the results. The fix is in `difference()` in `search.js`, with a test: "a plain name beats the same name with India added".
+- **The highlight drew the eye to the wrong place.** The first version marked the matching words in every name. In a list of near-twins, those are the words that are the same in each row. Claude saw it in screenshots. Now only old names are marked, where the mark explains why the company was found.
+- **Holding down one key found 24 companies.** A long run of "z" matched every Zephyrus company. The sound step removes doubled letters, so "zzzzzz" became "z", and Zephyrus starts with "z". Claude found it while testing very long input in a browser. Now the sound step needs at least four letters, and a test covers it.
+- **The mockup said something untrue when filtered.** With Telangana chosen, it said "2 companies have this exact name" for Manthan Logistics Private Limited, when five do. Claude noticed while building it. The page now says "2 of 5 companies with this exact name".
+- **Long text missed a name typed as two words.** "Lotus Field Software" worked in the search box but was not found inside a pasted sentence. Claude found it by trying nine sample texts. The fix is in `searchInside()` in `search.js`.
