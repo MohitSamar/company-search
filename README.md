@@ -16,6 +16,7 @@ There is nothing to install or build. The page is plain HTML, CSS and JavaScript
 | `search.js` | The search. No page code, so it can be tested alone. |
 | `app.js` | Reads the search box and filters, draws the results. |
 | `index.html`, `style.css` | The page and its look. |
+| `logo.png`, `icon.png` | The FileSure logo, and its mark for the browser tab. |
 | `companies.csv` | The company list, unchanged. |
 | `tests/` | 39 difficult searches with the companies each should find, and checks for every bug fixed so far. |
 | `NOTES.md` | Design decisions, and mistakes made along the way. |
